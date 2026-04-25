@@ -1,0 +1,83 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+// This is your Prisma schema file
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Cafe {
+  id          String   @id @default(uuid())
+  ownerId String?
+
+  name        String
+  description String?
+  phone       String?
+  address     String?
+  createdAt   DateTime @default(now())
+
+  categories  Category[]
+  items       Item[]
+  orders      Order[]
+}
+
+model Category {
+  id     String @id @default(uuid())
+  name   String
+
+  cafeId String
+  cafe   Cafe   @relation(fields: [cafeId], references: [id], onDelete: Cascade)
+
+  items  Item[]
+}
+
+model Item {
+  id         String  @id @default(uuid())
+  name       String
+  price      Int
+  imageUrl   String?
+  available  Boolean @default(true)
+
+  cafeId     String
+  cafe       Cafe    @relation(fields: [cafeId], references: [id], onDelete: Cascade)
+
+  categoryId String?
+  category   Category? @relation(fields: [categoryId], references: [id])
+
+  orderItems OrderItem[]
+}
+
+model Order {
+  id            String   @id @default(uuid())
+  customerName  String?
+  customerPhone String?
+  tableNumber   String?
+  status        String   @default("pending")
+  totalPrice    Int?
+
+  cafeId        String
+  cafe          Cafe     @relation(fields: [cafeId], references: [id], onDelete: Cascade)
+
+  items         OrderItem[]
+
+  createdAt     DateTime @default(now())
+}
+
+model OrderItem {
+  id       String @id @default(uuid())
+  quantity Int
+  price    Int
+
+  orderId  String
+  order    Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  itemId   String
+  item     Item   @relation(fields: [itemId], references: [id])
+}
